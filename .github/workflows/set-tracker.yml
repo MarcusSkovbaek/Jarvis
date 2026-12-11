@@ -40,7 +40,10 @@ jobs:
   scan:
     # Schedules only ever run on the default branch; pushes elsewhere are ignored.
     if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
-    runs-on: ubuntu-latest
+    # Pinned: when ubuntu-latest moved to 26.04 in November 2026, the pinned
+    # Playwright could not install its browser there, the self-check failed and
+    # the page stopped being published.
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     outputs:
       built: ${{ steps.build.outputs.built }}
@@ -75,7 +78,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-1.56.1-chromium
+          key: playwright-1.56.1-chromium-${{ runner.os }}-24.04
 
       - name: Browser self-check
         # The page as it would be published: iPhone and desktop sizes, both
